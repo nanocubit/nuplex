@@ -9,6 +9,14 @@ measurement:
   face_conf_threshold: 0.5
   window_s: 2.0
   hop_s: 0.5
+  min_window_valid_frames: 2
+  min_window_valid_fraction: 0.5
+  min_window_temporal_coverage_fraction: 0.5
+  range_tolerance: 1.0e-5
+  range_low_quantile: 0.05
+  range_high_quantile: 0.95
+  duplicate_timestamp_policy: reject
+  metric_registry_version: "0.2.0"
 calibration:
   split_unit: subject
   require_independent_validation: true
