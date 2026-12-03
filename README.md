@@ -1,58 +1,50 @@
-# Nuplex v0.2
+# Nuplex v0.2 baseline
 
-Nuplex is a research codebase for realtime multimodal interaction. This repository is an
-initial implementation baseline, not a claim that the complete realtime system or all
-model components are production-ready.
+Nuplex is a research codebase for real-time multimodal interaction. This repository is
+**not** a production-ready end-to-end system. The currently implemented Measurement
+component is a limited v0.2 baseline; other layers retain their own implementation and
+validation gaps.
 
-## Implemented in this baseline
+## Measurement v0.2 baseline
 
-- Face-stream structural validation and timestamp-aware segmentation.
-- Explicit stream-level and channel-level measurement statuses.
-- Window metrics for ARKit blendshape channels only.
-- Reference presence aggregation and channel classification.
-- Subject-disjoint split validation and subject-level bootstrap primitives.
-- Evaluation result types with `cannot_decide` semantics.
-- Ordered event-trace validation and right-censored stop-latency estimation.
-- Unit and property-based tests.
+The active versioned metric registry is `0.2.0` and contains only `std`, `range`, and
+`vel` for blendshape channels `0..51`. The structural Face Token envelope is `[T, 63]`.
+The semantics of channels `52..62` remain unconfirmed and they do not participate in
+blendshape metrics.
 
-## Deliberately blocked pending source evidence
+- `std`: population standard deviation (`ddof=0`), with equal weight per valid frame.
+- `range`: linearly interpolated empirical `P95 - P05`, equal weight per valid frame.
+- `vel`: root mean square of finite-difference velocities for adjacent valid frames,
+  using actual timestamp deltas and excluding pairs across configured gaps.
 
-The 63-channel layout is treated as a structural transport shape only. The repository
-does **not** infer that channels 52–62 have confirmed semantics. Head pose, translation,
-and gaze metrics are not computed. Channel 51 is not hard-coded as unavailable: that
-claim must be verified against the authoritative FaceContract source and producer.
+Window intervals are half-open `[start_ns, end_ns)`. Timestamp gaps are not treated as
+observations. Missing or invalid values are not imputed or replaced by zero. A stream may
+be invalid or insufficient; an individual window may be `INSUFFICIENT_WINDOW`. Such a
+status is missing/insufficient evidence, not a negative behavioral result.
 
-The current implementation computes blendshape metrics only for channels 0–51 and
-requires an explicit `ChannelAvailability` declaration. It rejects non-finite values
-and values outside `[0, 1]` for declared ARKit blendshape channels.
+All frame-distribution metrics are frame-weighted. They are **not duration-weighted**;
+there is no duration-weighted standard deviation or quantile statistic in this baseline.
 
-## Quick start
+See [Measurement mathematics](docs/MEASUREMENT_MATHEMATICS.md),
+[release notes](docs/MEASUREMENT_RELEASE_NOTES.md), and
+[implementation status](docs/IMPLEMENTATION_STATUS.md) for formulas, limitations and
+blocked work.
+
+## Development and tests
+
+Install the development extra, which includes Hypothesis, and run tests:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-pytest
+python -m pip install -e ".[dev]"
+python -m pytest -ra
 ```
 
-## Repository layout
+Property tests import Hypothesis directly; they are not silently skipped if the dev
+extra is missing. A missing dependency is a test collection failure, not a passing test.
 
-- `contracts/` normative and provisional interface contracts.
-- `nuplex/` runtime/model package boundaries.
-- `eval/` measurement, reference, calibration and evaluation.
-- `face_codec/` face representation codec boundary.
-- `training/` training entry points and shared utilities.
-- `configs/` example configuration.
-- `tests/` conformance and regression tests.
-- `docs/` design notes and implementation status.
+## Other project layers
 
-## Important status semantics
-
-A measurement failure is not a negative candidate evaluation. `INSUFFICIENT_STREAM`,
-`INVALID_STREAM`, missing calibration, and evaluation errors are represented separately.
-A gate may return `cannot_decide`; it must not silently turn missing evidence into FAIL.
-
-## License
-
-No open-source license is granted by this repository yet. Set the intended license and
-ownership terms before publishing it publicly.
+Reference, Calibration, Evaluation, model integration, codecs, and realtime interfaces are
+not declared production-ready by implementation of this Measurement baseline. Unknown
+channel semantics, calibration evidence, model artifacts, and end-to-end runtime evidence
+remain separate requirements.

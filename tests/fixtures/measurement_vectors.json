@@ -1,0 +1,30 @@
+{
+  "description": "Independent Measurement v0.2 regression vectors; values are for channel 0, all other metric channels are constant zero.",
+  "timestamp_unit": "nanoseconds",
+  "vectors": [
+    {
+      "name": "population_std_and_empirical_quantiles",
+      "values": [0.0, 0.5, 1.0],
+      "timestamps_ns": [0, 100000000, 200000000],
+      "expected": {"std": 0.408248290463863, "range": 0.8, "vel": 5.0}
+    },
+    {
+      "name": "linear_signal_nonuniform_time_rms_velocity",
+      "values": [0.0, 0.2, 0.6, 1.0],
+      "timestamps_ns": [0, 100000000, 300000000, 600000000],
+      "expected": {"std": 0.37080992435478316, "range": 0.88, "vel": 1.805342300796192}
+    },
+    {
+      "name": "constant_signal",
+      "values": [0.4, 0.4, 0.4, 0.4],
+      "timestamps_ns": [0, 100000000, 200000000, 300000000],
+      "expected": {"std": 0.0, "range": 0.0, "vel": 0.0}
+    },
+    {
+      "name": "inclusive_blendshape_boundaries",
+      "values": [0.0, 1.0],
+      "timestamps_ns": [0, 100000000],
+      "expected": {"std": 0.5, "range": 0.9, "vel": 10.0}
+    }
+  ]
+}

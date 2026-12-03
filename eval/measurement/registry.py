@@ -9,7 +9,6 @@ from typing import Any
 
 METRIC_REGISTRY_VERSION = "0.2.0"
 
-# Keep this data declarative: formulas are contract text, not metric implementations.
 METRIC_REGISTRY: dict[str, Any] = {
     "version": METRIC_REGISTRY_VERSION,
     "metrics": [
@@ -62,7 +61,7 @@ def canonical_json(registry: Any = METRIC_REGISTRY) -> str:
 
 
 def registry_sha256(registry: Any = METRIC_REGISTRY) -> str:
-    """SHA-256 of UTF-8 canonical JSON for the given registry value."""
+    """Return SHA-256 of UTF-8 canonical JSON for the given registry value."""
     return hashlib.sha256(canonical_json(registry).encode("utf-8")).hexdigest()
 
 
@@ -73,5 +72,14 @@ def load_registry_manifest(path: str | Path | None = None) -> dict[str, Any]:
         return json.load(manifest_file)
 
 
-# Convenient immutable-by-convention hash for provenance and downstream artifacts.
+def metric_registry_manifest() -> dict[str, Any]:
+    """Public API returning the checked-in registry manifest."""
+    return load_registry_manifest()
+
+
+def metric_registry_sha256() -> str:
+    """Public API returning the canonical registry SHA-256."""
+    return registry_sha256(METRIC_REGISTRY)
+
+
 METRIC_REGISTRY_SHA256 = registry_sha256()

@@ -1,25 +1,27 @@
-# Implementation status — v0.2 baseline
+# Implementation status - v0.2 baseline
 
 | Area | Status | Notes |
 |---|---|---|
-| Face stream validation | Implemented baseline | Timestamp monotonicity, duplicate handling, finite/range checks |
-| Window metrics | Partial | `std`, `range`, timestamp-aware `vel` on channels 0–51 |
-| Head pose / translation | Blocked | Authoritative channel semantics and coordinate frame required |
-| Gaze | Blocked | Authoritative channel semantics required |
-| HF spectral metric | Blocked | Sampling/resampling, spectral estimator and gap policy need full contract |
-| Blink metrics | Blocked | Event pairing, boundary handling and event duration contract require validation |
-| Reference aggregation | Implemented baseline | Equal subject weighting primitive |
-| Calibration | Partial | Subject-disjoint split and bootstrap primitives; no calibrated band fitter |
-| Evaluation | Partial | Status/gate semantics, trace ordering, KM quantiles |
-| Backbone integration | Interface only | Must load and call a real pretrained causal decoder |
-| Face/audio generation | Interfaces only | No random or placeholder model presented as functional |
-| Realtime / LiveKit | Interface only | No claim of production readiness |
-| Training pipeline | Blocked | Dataset/model/checkpoint contracts required |
+| Measurement input envelope and validation | Implemented baseline | Structural `[T, 63]`, timestamp checks, availability, confidence and duplicate policy |
+| Measurement metrics | Implemented with limitations | `std`, `range`, `vel`; channels `0..51`; equal-frame statistics; no duration weighting |
+| Measurement window geometry | Implemented with limitations | Half-open intervals, nominal final-sample support, gap rejection; requires continued fixture validation |
+| Metric registry | Implemented baseline | Version `0.2.0`, canonical JSON digest, only three active metrics |
+| Unknown channels `52..62` | Blocked | No physical interpretation without authoritative schema/provenance |
+| `hf`, `blink_rate`, `blink_dur_ms`, `lr_corr`, `head_speed`, `gaze_sacc`, `still_frac`, `onset_rate` | Not implemented / blocked | No complete confirmed mathematical contract |
+| Reference aggregation | Implemented baseline | Not thereby validated for production |
+| Calibration | Partial | Subject-disjoint split/bootstrap primitives; no validated calibrated band fitter |
+| Evaluation | Partial | Result and gate semantics only; end-to-end evidence incomplete |
+| Backbone, codec, realtime integration | Interface / incomplete | No claim of production readiness |
+| Training pipeline | Blocked | Requires confirmed data/model/checkpoint contracts |
+
+## Test status
+
+Unit and property tests are checked in. Hypothesis is a dev dependency and property tests
+are imported directly; missing Hypothesis must cause collection failure rather than a
+successful skip. Full project test execution must be confirmed by CI or a local test run.
 
 ## Release gate
 
-Do not tag v0.2 as production-ready until:
-1. Authoritative FaceContract source and hash are checked in.
-2. Metric algorithms are fully specified and independently tested.
-3. Calibration is evaluated on subject-disjoint validation and final test sets.
-4. Backbone, Mimi, face codec and runtime integration are implemented and tested.
+Do not describe all Nuplex as production-ready. Measurement v0.2 is a limited baseline.
+Production readiness requires authoritative schemas, independent validation datasets,
+subject-disjoint calibration, tested model and runtime integration, and operational review.
