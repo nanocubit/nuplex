@@ -63,7 +63,6 @@ class ChannelAvailability:
 
 @dataclass(frozen=True)
 class MeasurementConfig:
-    # The envelope is structural and cannot be changed by a measurement configuration.
     expected_channels: int = FACE_TOKEN_CHANNELS
     blendshape_channels: tuple[int, ...] = tuple(range(METRIC_CHANNELS))
     min_valid_duration_s: float = 2.0
@@ -86,50 +85,40 @@ class MeasurementConfig:
             raise ValueError(f"expected_channels is fixed at {FACE_TOKEN_CHANNELS}")
         if not self.blendshape_channels:
             raise ValueError("blendshape_channels must not be empty")
-        if any(
-            not isinstance(channel, int) or isinstance(channel, bool)
-            or channel < 0 or channel >= METRIC_CHANNELS
-            for channel in self.blendshape_channels
-        ):
+        if any(not isinstance(c, int) or isinstance(c, bool) or c < 0 or c >= METRIC_CHANNELS
+               for c in self.blendshape_channels):
             raise ValueError("measurement channels must be integers in 0..51")
         if len(set(self.blendshape_channels)) != len(self.blendshape_channels):
             raise ValueError("blendshape_channels must not contain duplicates")
-
-        positive = {
+        for name, value in {
             "min_valid_duration_s": self.min_valid_duration_s,
             "max_gap_ms": self.max_gap_ms,
             "window_s": self.window_s,
             "hop_s": self.hop_s,
-        }
-        for name, value in positive.items():
+        }.items():
             if not math.isfinite(value) or value <= 0:
                 raise ValueError(f"{name} must be finite and positive")
-
         if not isinstance(self.min_window_valid_frames, int) or isinstance(
             self.min_window_valid_frames, bool
         ) or self.min_window_valid_frames <= 0:
             raise ValueError("min_window_valid_frames must be a positive integer")
-
-        fractions = {
+        for name, value in {
             "min_valid_frame_fraction": self.min_valid_frame_fraction,
             "min_window_valid_fraction": self.min_window_valid_fraction,
             "min_window_temporal_coverage_fraction": self.min_window_temporal_coverage_fraction,
-        }
-        for name, value in fractions.items():
+        }.items():
             if not math.isfinite(value) or not 0 <= value <= 1:
                 raise ValueError(f"{name} must be finite and in [0, 1]")
-
         if self.face_conf_threshold is not None and (
-            not math.isfinite(self.face_conf_threshold)
-            or not 0 <= self.face_conf_threshold <= 1
+            not math.isfinite(self.face_conf_threshold) or not 0 <= self.face_conf_threshold <= 1
         ):
             raise ValueError("face_conf_threshold must be finite and in [0, 1]")
         if not math.isfinite(self.range_tolerance) or self.range_tolerance < 0:
             raise ValueError("range_tolerance must be finite and non-negative")
-        if (
-            not math.isfinite(self.range_low_quantile)
-            or not math.isfinite(self.range_high_quantile)
-            or not 0 <= self.range_low_quantile < self.range_high_quantile <= 1
+        if not (
+            math.isfinite(self.range_low_quantile)
+            and math.isfinite(self.range_high_quantile)
+            and 0 <= self.range_low_quantile < self.range_high_quantile <= 1
         ):
             raise ValueError("range quantiles must satisfy 0 <= low < high <= 1")
         try:
@@ -155,3 +144,5 @@ class MeasurementResult:
     windows: list[dict] = field(default_factory=list)
     segments: list[tuple[int, int]] = field(default_factory=list)
     provenance: dict = field(default_factory=dict)
+    total_temporal_support_s: float = 0.0
+    valid_temporal_support_s: float = 0.0
