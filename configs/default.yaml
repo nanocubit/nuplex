@@ -1,0 +1,19 @@
+schema:
+  face_token_channels: 63
+  blendshape_channels: [0, 51]
+  unresolved_channels: [52, 62]
+measurement:
+  min_valid_duration_s: 2.0
+  min_valid_frame_fraction: 0.5
+  max_gap_ms: 100.0
+  face_conf_threshold: 0.5
+  window_s: 2.0
+  hop_s: 0.5
+calibration:
+  split_unit: subject
+  require_independent_validation: true
+runtime:
+  tick_ms: 80
+  audio_frame_ms: 10
+  sample_rate_hz: 16000
+  video_fps: 25

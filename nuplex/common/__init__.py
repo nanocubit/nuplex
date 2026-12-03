@@ -1,0 +1,1 @@
+"""Nuplex common subsystem boundary."""
